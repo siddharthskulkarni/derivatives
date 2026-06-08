@@ -13,22 +13,22 @@ def load_project_dotenv() -> bool:
     except ImportError:
         return _load_dotenv_minimal()
 
-    for directory in (Path(__file__).resolve().parents):
+    for directory in Path(__file__).resolve().parents:
         env_path = directory / ".env"
         if env_path.is_file():
             load_dotenv(env_path, override=False)
             return True
-        if directory.name == "derivatives":
+        if (directory / "pyproject.toml").is_file():
             break
     return False
 
 
 def _load_dotenv_minimal() -> bool:
     """Parse KEY=VALUE lines without python-dotenv."""
-    for directory in (Path(__file__).resolve().parents):
+    for directory in Path(__file__).resolve().parents:
         env_path = directory / ".env"
         if not env_path.is_file():
-            if directory.name == "derivatives":
+            if (directory / "pyproject.toml").is_file():
                 break
             continue
         import os

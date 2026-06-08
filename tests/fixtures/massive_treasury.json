@@ -1,0 +1,21 @@
+{
+  "count": 2,
+  "results": [
+    {
+      "date": "2026-06-05",
+      "yield_1_month": 4.25,
+      "yield_3_month": 4.30,
+      "yield_2_year": 3.95,
+      "yield_10_year": 4.45
+    },
+    {
+      "date": "2026-06-06",
+      "yield_1_month": 4.24,
+      "yield_3_month": 4.29,
+      "yield_2_year": 3.94,
+      "yield_5_year": 4.05,
+      "yield_10_year": 4.44
+    }
+  ],
+  "status": "OK"
+}

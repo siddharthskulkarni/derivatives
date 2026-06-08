@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "ticker": "O:SPY260620C00530000",
+      "underlying_ticker": "SPY",
+      "contract_type": "call",
+      "expiration_date": "2026-06-20",
+      "strike_price": 530,
+      "shares_per_contract": 100
+    },
+    {
+      "ticker": "O:SPY260620C00540000",
+      "underlying_ticker": "SPY",
+      "contract_type": "call",
+      "expiration_date": "2026-06-20",
+      "strike_price": 540,
+      "shares_per_contract": 100
+    },
+    {
+      "ticker": "O:SPY260620P00530000",
+      "underlying_ticker": "SPY",
+      "contract_type": "put",
+      "expiration_date": "2026-06-20",
+      "strike_price": 530,
+      "shares_per_contract": 100
+    },
+    {
+      "ticker": "O:SPY260718C00530000",
+      "underlying_ticker": "SPY",
+      "contract_type": "call",
+      "expiration_date": "2026-07-18",
+      "strike_price": 530,
+      "shares_per_contract": 100
+    }
+  ],
+  "status": "OK"
+}

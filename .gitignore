@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local market data (fetched or pasted manually)
+data/raw/
+data/processed/

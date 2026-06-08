@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "derivatives"
+version = "0.1.0"
+authors = [
+  { name="Siddharth Kulkarni" },
+]
+description = "Python library for equity derivatives pricing, volatility, and risk analytics."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.23",
+  "scipy>=1.10",
+]
+classifiers = [
+    'Intended Audience :: Science/Research',
+    'Intended Audience :: Developers',
+    'Programming Language :: Python',
+    'Programming Language :: Python :: 3',
+    'Programming Language :: Python :: 3.11',
+    'Programming Language :: Python :: 3.12',
+    'Programming Language :: Python :: 3.13',
+    'Programming Language :: Python :: 3 :: Only',
+    'Programming Language :: Python :: Implementation :: CPython',
+    'Topic :: Scientific/Engineering',
+    'Operating System :: Microsoft :: Windows',
+    'Operating System :: POSIX',
+    'Operating System :: Unix',
+    'Operating System :: MacOS',
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+
+[project.optional-dependencies]
+models = [
+  "arch>=6.0",
+]
+data = [
+  "pandas>=2.0",
+  "python-dotenv>=1.0",
+  "requests>=2.31",
+]
+viz = [
+  "pandas>=2.0",
+  "matplotlib>=3.8",
+  "seaborn>=0.13",
+  "ipykernel>=6.0",
+  "plotly>=5.0",
+  "dash>=2.0",
+  "jupyter-dash>=0.4",
+]
+tableau = [
+  "pandas>=2.0",
+  "pyarrow>=14.0",
+  "pantab>=4.0",
+]
+dev = [
+  "build>=1.2",
+  "pytest>=7.0",
+  "ruff>=0.4",
+  "twine>=5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/siddharthskulkarni/derivatives"
+Issues = "https://github.com/siddharthskulkarni/derivatives/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["derivatives"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

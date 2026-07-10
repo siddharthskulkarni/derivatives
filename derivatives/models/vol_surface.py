@@ -42,7 +42,10 @@ class VolSurface:
 
 def time_to_expiry_years(as_of: date, expiration: date) -> float:
     days = (expiration - as_of).days
-    return max(days, 0) / 365.0
+    if days < 0:
+        return 0.0
+    # Same-day (0DTE) expiries use ~1 calendar day for EOD marks.
+    return max(days, 1) / 365.0
 
 
 def build_iv_surface(

@@ -7,18 +7,23 @@ from derivatives.dashboards.tableau.export import export_tableau_bundle
 
 export_tableau_bundle(priced, chain, stock)
 # → data/processed/{as_of}/tableau/
-#     greeks_daily.hyper / .csv
-#     iv_surface.hyper / .csv
-#     vol_forecast.hyper / .csv
+#     greeks_daily.hyper / .csv + risk_monitor.twbx (preferred)
+#     iv_surface.hyper / .csv + iv_surface.twbx
+#     vol_forecast.hyper / .csv + vol_forecast.twbx
 ```
 
 ## Open in Tableau Desktop
 
 1. Run ingest + pricing pipeline to populate `data/processed/{as_of}/`.
 2. Export the bundle (see above) or call individual `export_*_hyper()` functions.
-3. **Risk monitor:** open [`templates/risk_monitor.twb`](templates/risk_monitor.twb) or connect to `greeks_daily.hyper`.
-4. **IV surface:** open [`templates/iv_surface.twb`](templates/iv_surface.twb) or connect to `iv_surface.hyper`.
+3. **Open the packaged workbooks** (recommended — Hyper is embedded):
+   - `data/processed/{as_of}/tableau/risk_monitor.twbx` → Greeks
+   - `data/processed/{as_of}/tableau/iv_surface.twbx` → IV surface
+   - `data/processed/{as_of}/tableau/vol_forecast.twbx` → GARCH forecasts
+4. Fallback: open the standalone `.twb` files in the same folder, or connect
+   directly to the `.csv` files via **Data → New Data Source → Text File**.
 
-If a template prompts for a data source, point it at the `.hyper` or `.csv` file in the same `tableau/` folder.
+Each workbook is datasource-only (no pre-built sheets). Drag fields onto Rows/Columns
+in Tableau to build views.
 
 Install: `python3 -m pip install -e '.[tableau]'`

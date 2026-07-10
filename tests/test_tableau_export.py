@@ -21,6 +21,66 @@ def test_greeks_dataframe_columns():
     assert len(frame) >= 1
 
 
+def test_greeks_dataframe_empty_has_schema():
+    pytest.importorskip("pandas")
+    priced, chain, _, _ = sample_priced_bundle()
+    from derivatives.models.pipeline import PricedOptionChain
+    from derivatives.models.vol_surface import VolSurface
+
+    empty = PricedOptionChain(
+        underlying=priced.underlying,
+        as_of=priced.as_of,
+        spot=priced.spot,
+        garch_sigma=priced.garch_sigma,
+        priced=(),
+        surface=VolSurface(priced.underlying, priced.as_of, priced.spot, ()),
+    )
+    frame = greeks_dataframe(empty, chain)
+    assert list(frame.columns) == [
+        "as_of",
+        "underlying",
+        "contract_ticker",
+        "strike",
+        "expiration",
+        "contract_type",
+        "market_price",
+        "model_price",
+        "sigma",
+        "delta",
+        "gamma",
+        "theta",
+        "vega",
+        "rho",
+    ]
+    assert frame.empty
+
+
+def test_iv_surface_dataframe_empty_has_schema():
+    pytest.importorskip("pandas")
+    priced, chain, _, _ = sample_priced_bundle()
+    from derivatives.models.vol_surface import VolSurface
+
+    empty = type(priced)(
+        underlying=priced.underlying,
+        as_of=priced.as_of,
+        spot=priced.spot,
+        garch_sigma=priced.garch_sigma,
+        priced=priced.priced,
+        surface=VolSurface(priced.underlying, priced.as_of, priced.spot, ()),
+    )
+    frame = iv_surface_dataframe(empty)
+    assert list(frame.columns) == [
+        "as_of",
+        "underlying",
+        "strike",
+        "expiration",
+        "contract_type",
+        "iv_market",
+        "moneyness",
+    ]
+    assert frame.empty
+
+
 def test_iv_surface_dataframe_columns():
     pytest.importorskip("pandas")
     priced, _, _, _ = sample_priced_bundle()
@@ -45,6 +105,17 @@ def test_export_tableau_bundle(tmp_path, monkeypatch):
     assert (out / "greeks_daily.csv").is_file()
     assert (out / "iv_surface.hyper").is_file()
     assert (out / "vol_forecast.hyper").is_file()
+    assert (out / "risk_monitor.twb").is_file()
+    assert (out / "risk_monitor.twbx").is_file()
+    assert (out / "iv_surface.twb").is_file()
+    assert (out / "iv_surface.twbx").is_file()
+    assert (out / "vol_forecast.twb").is_file()
+    assert (out / "vol_forecast.twbx").is_file()
+    twb = (out / "risk_monitor.twb").read_text(encoding="utf-8")
+    assert "source-build=" in twb
+    assert "name='[delta]'" in twb
+    assert "datatype='real'" in twb
+    assert "Data/greeks_daily.hyper" in twb or "greeks_daily.hyper" in twb
 
 
 def test_export_individual_hyper_files(tmp_path, monkeypatch):

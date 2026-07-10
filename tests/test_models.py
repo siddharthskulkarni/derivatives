@@ -26,6 +26,7 @@ from derivatives.models import (
     implied_volatility,
     price_option_chain,
 )
+from derivatives.models.vol_surface import time_to_expiry_years
 from derivatives.models.black_scholes import d1_d2
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -125,6 +126,11 @@ def test_pipeline_on_fixtures():
     assert len(result.priced) == 1
     assert result.priced[0].model_price > 0
     assert len(result.surface.points) == 1
+
+
+def test_time_to_expiry_same_day_uses_minimum_day():
+    assert time_to_expiry_years(date(2026, 6, 8), date(2026, 6, 8)) == pytest.approx(1 / 365.0)
+    assert time_to_expiry_years(date(2026, 6, 8), date(2026, 6, 7)) == 0.0
 
 
 def test_build_iv_surface_skips_invalid_quotes():

@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pandas as pd
 import pytest
 from datasets.data import DataSource
 from datasets.data.massive.options import parse_option_contracts
@@ -13,6 +14,7 @@ from datasets.data.massive.treasury import parse_treasury_yields
 
 from derivatives.data import (
     CachedDataSource,
+    LiquidityCriteria,
     MassiveOptionChainSource,
     MassiveOptionPrevBarSource,
     MassiveRestClient,
@@ -22,7 +24,9 @@ from derivatives.data import (
     RateLimiter,
     StockHistory,
     TreasuryYieldCurve,
+    build_iv_dataset,
     filter_contracts_near_atm,
+    filter_liquid_contracts,
     interpolate_treasury_rate,
     risk_free_rate_for_tenor,
     write_processed_snapshots,
@@ -225,3 +229,58 @@ def test_write_processed_snapshots(tmp_path):
     assert (out / "stock_history.parquet").is_file()
     assert (out / "treasury.parquet").is_file()
     assert (out / "option_chain.parquet").is_file()
+
+
+def test_filter_liquid_contracts():
+    frame = pd.DataFrame(
+        [
+            {
+                "ticker": "O:XSP",
+                "underlying": "XSP",
+                "strike": 100.0,
+                "expiration": date(2026, 12, 18),
+                "contract_type": "call",
+                "close": 5.0,
+                "mean_volume": 20.0,
+                "last_volume": 10.0,
+            },
+            {
+                "ticker": "O:XSP2",
+                "underlying": "XSP",
+                "strike": 200.0,
+                "expiration": date(2026, 12, 18),
+                "contract_type": "call",
+                "close": 0.01,
+                "mean_volume": 1.0,
+                "last_volume": 1.0,
+            },
+        ]
+    )
+    liquid = filter_liquid_contracts(frame, spot=100.0, criteria=LiquidityCriteria(min_mean_volume=5.0))
+    assert len(liquid) == 1
+    assert liquid.iloc[0]["ticker"] == "O:XSP"
+
+
+def test_build_iv_dataset_uses_treasury_rate():
+    payload = json.loads((FIXTURES / "massive_treasury.json").read_text())
+    treasury = parse_treasury_yields(payload, as_of=AS_OF)
+    frame = pd.DataFrame(
+        [
+            {
+                "ticker": "O:XSP260620C00530000",
+                "underlying": "XSP",
+                "strike": 530.0,
+                "expiration": date(2026, 6, 20),
+                "contract_type": "call",
+                "close": 12.0,
+                "mean_volume": 50.0,
+                "last_volume": 25.0,
+            },
+        ]
+    )
+    dataset = build_iv_dataset(frame, treasury, AS_OF, spot=531.0)
+    assert len(dataset) == 1
+    assert dataset.iloc[0]["risk_free_rate"] == pytest.approx(
+        interpolate_treasury_rate(treasury, dataset.iloc[0]["tenor_years"])
+    )
+    assert dataset.iloc[0]["iv"] is not None

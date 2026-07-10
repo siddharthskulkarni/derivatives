@@ -88,6 +88,23 @@ def test_implied_vol_round_trip():
     assert iv == pytest.approx(sigma, abs=1e-4)
 
 
+def test_implied_vol_put_round_trip():
+    sigma = 0.18
+    price = black_scholes_price("put", 100, 105, 0.5, 0.03, sigma)
+    iv = implied_volatility("put", price, 100, 105, 0.5, 0.03)
+    assert iv == pytest.approx(sigma, abs=1e-4)
+
+
+def test_implied_vol_returns_none_below_intrinsic():
+    iv = implied_volatility("call", 1.0, 100, 90, 0.5, 0.04)
+    assert iv is None
+
+
+def test_implied_vol_returns_none_outside_bracket():
+    iv = implied_volatility("call", 1000.0, 100, 100, 0.5, 0.04, vol_upper=1.0)
+    assert iv is None
+
+
 def test_garch_fit_and_forecast():
     history = _sample_history()
     fit = fit_garch(history)
@@ -125,6 +142,7 @@ def test_pipeline_on_fixtures():
     result = price_option_chain(chain, stock, treasury, use_garch=False)
     assert len(result.priced) == 1
     assert result.priced[0].model_price > 0
+    assert result.priced[0].iv is not None
     assert len(result.surface.points) == 1
 
 

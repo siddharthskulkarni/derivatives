@@ -52,7 +52,7 @@ def fit_garch(history: StockHistory, *, rescale: bool = True) -> GarchFitResult:
     if rescale:
         variance /= 100.0**2
     return GarchFitResult(
-        ticker=history.ticker,
+        ticker=history.symbol,
         as_of=history.as_of,
         omega=omega / 100.0**2 if rescale else omega,
         alpha=alpha,

@@ -35,7 +35,7 @@ from derivatives.dashboards.tableau.twb_builder import (
     write_hyper_workbook,
     write_twbx_package,
 )
-from derivatives.data.paths import processed_snapshot_dir
+from derivatives.data import processed_snapshot_dir
 from derivatives.data.types import OptionChain, StockHistory
 from derivatives.models.garch import GarchFitResult, fit_garch, forecast_volatility
 from derivatives.models.pipeline import PricedOptionChain
@@ -165,7 +165,7 @@ def vol_forecast_dataframe(
         [
             {
                 "as_of": stock.as_of,
-                "underlying": stock.ticker,
+                "underlying": stock.symbol,
                 "garch_sigma": float(garch_sigma),
                 "forecast_sigma_1d": float(sigma_1d),
                 "forecast_sigma_5d": float(forecast_volatility(garch_fit, horizon=5)),

@@ -10,4 +10,3 @@ def test_load_project_dotenv_finds_repo_root():
     with patch.dict(os.environ, {}, clear=True):
         loaded = load_project_dotenv()
     assert loaded is True
-    assert os.getenv("MASSIVE_API_KEY")

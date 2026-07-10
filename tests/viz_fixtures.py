@@ -7,10 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from derivatives.data.massive.options import parse_option_contracts, parse_option_prev_bar
-from derivatives.data.massive.stocks import parse_stock_aggs
-from derivatives.data.massive.treasury import parse_treasury_yields
-from derivatives.data.types import OptionChain, StockBar, StockHistory
+from datasets.data.massive.options import parse_option_contracts
+from datasets.data.massive.stocks import parse_stock_aggs
+from datasets.data.massive.treasury import parse_treasury_yields
+
+from derivatives.data.chain import parse_option_prev_bar
+from derivatives.data.types import OptionChain, OhlcvBar, OhlcvHistory, StockBar, StockHistory
 from derivatives.models.pipeline import PricedOptionChain, price_option_chain
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -23,7 +25,7 @@ def sample_stock_history(n: int = 260, seed: int = 7) -> StockHistory:
     for _ in range(n - 1):
         prices.append(prices[-1] * math.exp(rng.normal(0.0, 0.01)))
     bars = tuple(
-        StockBar(
+        OhlcvBar(
             date=date(2025, 1, 1) + timedelta(days=i),
             open=px,
             high=px * 1.01,
@@ -33,7 +35,7 @@ def sample_stock_history(n: int = 260, seed: int = 7) -> StockHistory:
         )
         for i, px in enumerate(prices)
     )
-    return StockHistory(ticker="SPY", as_of=bars[-1].date, bars=bars)
+    return OhlcvHistory(symbol="SPY", as_of=bars[-1].date, bars=bars)
 
 
 def sample_priced_bundle() -> tuple[PricedOptionChain, OptionChain, object, object]:

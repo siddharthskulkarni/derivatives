@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from derivatives.data.massive.stocks import parse_stock_aggs
-from derivatives.data.massive.treasury import parse_treasury_yields
+from datasets.data.massive.stocks import parse_stock_aggs
+from datasets.data.massive.treasury import parse_treasury_yields
 from derivatives.data.types import (
     OptionChain,
     OptionContract,
@@ -50,7 +50,7 @@ def _sample_history(n: int = 260, seed: int = 7) -> StockHistory:
                 volume=1_000_000.0,
             )
         )
-    return StockHistory(ticker="SPY", as_of=bars[-1].date, bars=tuple(bars))
+    return StockHistory(symbol="SPY", as_of=bars[-1].date, bars=tuple(bars))
 
 
 def test_black_scholes_call_hull_example():

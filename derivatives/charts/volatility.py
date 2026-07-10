@@ -65,7 +65,7 @@ def realized_vs_garch_figure(
         )
     )
     fig.update_layout(
-        title=f"{history.ticker} Realized vs GARCH Volatility",
+        title=f"{history.symbol} Realized vs GARCH Volatility",
         xaxis_title="Date",
         yaxis_title="Annualized volatility",
         yaxis_tickformat=".1%",

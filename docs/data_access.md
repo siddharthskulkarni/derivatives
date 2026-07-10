@@ -1,20 +1,27 @@
 # Data access
 
+Low-level Massive.com fetchers live in the sibling [`datasets`](../datasets/) package. The `derivatives` package re-exports those sources and adds domain-specific composition (`MassiveOptionChainSource`, rates interpolation, snapshot export).
+
 Install optional dependencies:
 
 ```bash
+cd derivatives
 python3 -m pip install -e '.[data]'
 ```
+
+This installs `datasets[data]` from `../datasets` plus pandas/pyarrow/requests.
 
 ## Environment (Massive.com)
 
 1. Create a free API key at [massive.com](https://massive.com).
-2. Copy [`.env.example`](../.env.example) to `.env` and set `MASSIVE_API_KEY`.
-3. The library loads `derivatives/.env` automatically (via `python-dotenv` when installed) without overriding existing shell variables.
+2. Set `MASSIVE_API_KEY` in [`datasets/.env`](../datasets/.env.example) or `derivatives/.env` (see below).
+3. `load_project_dotenv()` loads the nearest `.env` walking up from the `datasets` package (typically `datasets/.env`).
 
 ```bash
 export MASSIVE_API_KEY='your_key_here'  # optional if .env is set
 ```
+
+See the [`datasets` README](../datasets/README.md) for full provider documentation (stocks, options contracts, option bars, treasury yields).
 
 ## Free-tier rate limits
 
@@ -62,6 +69,16 @@ rfr = risk_free_rate_for_tenor(curve, as_of=date(2026, 6, 6), tenor_years=0.25)
 print(rfr.rate)  # decimal
 ```
 
+### Option contracts (reference index)
+
+```python
+from datasets.data import Dataset, MassiveOptionContractsSource
+
+source = MassiveOptionContractsSource(underlying_ticker="SPY", expired=False)
+contracts_frame = Dataset(source, source.datasets()[0]).to_dataframe()
+print(contracts_frame.head())
+```
+
 ### Option chain (EOD, free tier)
 
 ```python
@@ -98,4 +115,4 @@ Writes Parquet snapshots to `data/processed/{as_of}/`:
 |------|---------|
 | `data/raw/` | Manual CSV fallbacks (gitignored) |
 | `data/processed/` | Daily Parquet snapshots (gitignored) |
-| `~/.cache/derivatives/` | API JSON cache (override with `DERIVATIVES_DATA_DIR`) |
+| `~/.cache/datasets/` | API JSON cache (override with `DATASETS_DATA_DIR`) |

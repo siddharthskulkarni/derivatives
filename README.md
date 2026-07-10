@@ -7,7 +7,7 @@ Python library for **equity derivatives pricing and risk analytics**: GARCH vola
 | Phase | Scope | Status |
 |-------|-------|--------|
 | I | Repo skeleton, package layout, CI scripts | Done |
-| II | Dataset management (Massive.com ingest, cache, typed data) | Done |
+| II | Dataset management (via `datasets` package + domain chain builder) | Done |
 | III | Models (GARCH, Black–Scholes, Greeks, IV surface) | Done |
 | IV | Charts, Dash dashboards, Tableau exports | **Done** |
 
@@ -19,7 +19,7 @@ Python library for **equity derivatives pricing and risk analytics**: GARCH vola
 | Black–Scholes European pricer | Implemented |
 | Analytical Greeks (Δ, Γ, Θ, ν, ρ) | Implemented |
 | IV surface via BS inversion | Implemented |
-| Massive.com data ingest (stocks, options, Treasury yields) | Implemented (`[data]` extra) |
+| Massive.com data ingest (stocks, options, Treasury yields) | Implemented (`[data]` extra, backed by [`datasets`](../datasets/)) |
 | Plotly Dash risk monitor | Implemented (`[viz]` extra) |
 | Tableau Hyper/CSV exports + workbook templates | Implemented (`[tableau]` extra) |
 
@@ -32,7 +32,7 @@ python3 -m pip install -e .
 Optional extras:
 
 ```bash
-python3 -m pip install -e '.[data]'      # requests, pandas, python-dotenv
+python3 -m pip install -e '.[data]'      # datasets[data], requests, pandas, python-dotenv
 python3 -m pip install -e '.[models]'    # arch (GARCH)
 python3 -m pip install -e '.[viz]'       # plotly, dash, matplotlib, …
 python3 -m pip install -e '.[tableau]'   # pyarrow, pantab

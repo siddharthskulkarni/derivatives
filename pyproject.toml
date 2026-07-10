@@ -43,6 +43,7 @@ data = [
   "pyarrow>=14.0",
   "python-dotenv>=1.0",
   "requests>=2.31",
+  "datasets[data] @ file:../datasets",
 ]
 viz = [
   "pandas>=2.0",
@@ -71,6 +72,9 @@ Issues = "https://github.com/siddharthskulkarni/derivatives/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["derivatives"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

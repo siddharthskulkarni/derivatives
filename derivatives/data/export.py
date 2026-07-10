@@ -3,8 +3,10 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from derivatives.data.paths import processed_snapshot_dir
-from derivatives.data.types import OptionChain, StockHistory, TreasuryYieldCurve
+from datasets.data.paths import processed_snapshot_dir
+from datasets.data.types import OhlcvHistory, TreasuryYieldCurve
+
+from derivatives.data.types import OptionChain
 
 
 def _require_pandas():
@@ -18,7 +20,7 @@ def _require_pandas():
 def write_processed_snapshots(
     *,
     as_of: date,
-    stock: StockHistory | None = None,
+    stock: OhlcvHistory | None = None,
     treasury: TreasuryYieldCurve | None = None,
     chain: OptionChain | None = None,
     output_dir: Path | None = None,

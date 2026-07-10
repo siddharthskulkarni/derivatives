@@ -68,7 +68,7 @@ def main() -> None:
     )
     stock = stock_src.fetch(as_of=as_of)
     print(
-        f"Stock {stock.ticker} ({stock.as_of}): {len(stock.bars)} bars, spot={stock.spot():.2f}"
+        f"Stock {stock.symbol} ({stock.as_of}): {len(stock.bars)} bars, spot={stock.spot():.2f}"
     )
 
     treasury_src = _wrap_cache(MassiveTreasuryYieldsSource(), use_cache)

@@ -6,6 +6,10 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from datasets.data import DataSource
+from datasets.data.massive.options import parse_option_contracts
+from datasets.data.massive.stocks import parse_stock_aggs
+from datasets.data.massive.treasury import parse_treasury_yields
 
 from derivatives.data import (
     CachedDataSource,
@@ -23,10 +27,7 @@ from derivatives.data import (
     risk_free_rate_for_tenor,
     write_processed_snapshots,
 )
-from derivatives.data.base import DataSource
-from derivatives.data.massive.options import parse_option_contracts, parse_option_prev_bar
-from derivatives.data.massive.stocks import parse_stock_aggs
-from derivatives.data.massive.treasury import parse_treasury_yields
+from derivatives.data.chain import parse_option_prev_bar
 
 FIXTURES = Path(__file__).parent / "fixtures"
 AS_OF = date(2026, 6, 6)
@@ -50,7 +51,7 @@ class _StaticSource(DataSource):
 def test_parse_stock_aggs_fixture():
     payload = json.loads((FIXTURES / "massive_stock_aggs.json").read_text())
     history = parse_stock_aggs(payload, ticker="SPY", as_of=AS_OF)
-    assert history.ticker == "SPY"
+    assert history.symbol == "SPY"
     assert len(history.bars) == 2
     assert history.spot() == pytest.approx(531.25)
 
@@ -99,13 +100,13 @@ def test_interpolate_treasury_rate():
 
 def test_rate_limiter_waits():
     limiter = RateLimiter(calls_per_minute=60.0)
-    with patch("derivatives.data.massive._client.time.sleep") as mock_sleep:
+    with patch("datasets.data.massive._client.time.sleep") as mock_sleep:
         limiter.wait()
         limiter.wait()
         mock_sleep.assert_called_once()
 
 
-@patch("derivatives.data.massive._client.require_requests")
+@patch("datasets.data.massive._client.require_requests")
 def test_massive_client_get(mock_req):
     mock_resp = MagicMock()
     mock_resp.status_code = 200
@@ -120,7 +121,7 @@ def test_massive_client_get(mock_req):
     assert mock_req.return_value.get.call_args.kwargs["params"]["apiKey"] == "test-key"
 
 
-@patch("derivatives.data.massive.stocks.MassiveRestClient")
+@patch("datasets.data.massive.stocks.MassiveRestClient")
 def test_massive_stock_history_source(mock_client_cls):
     payload = json.loads((FIXTURES / "massive_stock_aggs.json").read_text())
     mock_client_cls.return_value.get.return_value = payload
@@ -131,7 +132,7 @@ def test_massive_stock_history_source(mock_client_cls):
     assert history.spot() == pytest.approx(531.25)
 
 
-@patch("derivatives.data.massive.treasury.MassiveRestClient")
+@patch("datasets.data.massive.treasury.MassiveRestClient")
 def test_massive_treasury_source(mock_client_cls):
     payload = json.loads((FIXTURES / "massive_treasury.json").read_text())
     mock_client_cls.return_value.get.return_value = payload
@@ -140,7 +141,7 @@ def test_massive_treasury_source(mock_client_cls):
     assert isinstance(curve, TreasuryYieldCurve)
 
 
-@patch("derivatives.data.massive.options.MassiveRestClient")
+@patch("derivatives.data.chain.MassiveRestClient")
 def test_massive_option_prev_bar(mock_client_cls):
     payload = json.loads((FIXTURES / "massive_option_prev.json").read_text())
     contracts = parse_option_contracts(
@@ -153,7 +154,7 @@ def test_massive_option_prev_bar(mock_client_cls):
     assert quote.close == pytest.approx(4.90)
 
 
-@patch("derivatives.data.massive.options.MassiveRestClient")
+@patch("derivatives.data.chain.MassiveRestClient")
 def test_massive_option_chain_source(mock_client_cls):
     stock_payload = json.loads((FIXTURES / "massive_stock_aggs.json").read_text())
     contracts_payload = json.loads((FIXTURES / "massive_contracts.json").read_text())

@@ -4,28 +4,16 @@ from collections.abc import Iterable
 from datetime import date
 from typing import Any
 
-from derivatives.data.base import DataSource, parse_date
-from derivatives.data.massive._client import MassiveRestClient
-from derivatives.data.massive.stocks import MassiveStockHistorySource
-from derivatives.data.types import OptionChain, OptionContract, OptionQuote, StockHistory
+from datasets.data import (
+    DataSource,
+    MassiveOptionContractsSource,
+    MassiveRestClient,
+    MassiveStockHistorySource,
+    OhlcvHistory,
+    OptionContract,
+)
 
-
-def parse_option_contract(row: dict[str, Any]) -> OptionContract:
-    contract_type = str(row["contract_type"]).lower()
-    if contract_type not in ("call", "put"):
-        raise ValueError(f"Unsupported contract_type: {contract_type!r}")
-    return OptionContract(
-        ticker=str(row["ticker"]),
-        underlying=str(row["underlying_ticker"]).upper(),
-        strike=float(row["strike_price"]),
-        expiration=parse_date(row["expiration_date"]),
-        contract_type=contract_type,  # type: ignore[arg-type]
-        shares_per_contract=float(row.get("shares_per_contract", 100.0)),
-    )
-
-
-def parse_option_contracts(payload: dict[str, Any]) -> list[OptionContract]:
-    return [parse_option_contract(row) for row in (payload.get("results") or [])]
+from derivatives.data.types import OptionChain, OptionQuote
 
 
 def parse_option_prev_bar(
@@ -82,47 +70,6 @@ def filter_contracts_near_atm(
     return selected[:max_contracts]
 
 
-class MassiveOptionContractsSource(DataSource):
-    """Option contract reference data from ``/v3/reference/options/contracts``."""
-
-    def __init__(
-        self,
-        underlying: str,
-        *,
-        client: MassiveRestClient | None = None,
-    ):
-        self.underlying = underlying.upper()
-        self.client = client or MassiveRestClient()
-
-    @property
-    def name(self) -> str:
-        return f"massive:option_contracts:{self.underlying}"
-
-    def fetch(self, as_of: date | None = None) -> tuple[OptionContract, ...]:
-        target = as_of or date.today()
-        contracts: list[OptionContract] = []
-        path = "/v3/reference/options/contracts"
-        params: dict[str, Any] | None = {
-            "underlying_ticker": self.underlying,
-            "as_of": target.isoformat(),
-            "expiration_date.gte": target.isoformat(),
-            "limit": 1000,
-            "sort": "expiration_date",
-            "order": "asc",
-        }
-        while path:
-            payload = self.client.get(path, params=params)
-            contracts.extend(parse_option_contracts(payload))
-            next_url = payload.get("next_url")
-            if not next_url:
-                break
-            path = next_url
-            params = None
-        if not contracts:
-            raise RuntimeError(f"No option contracts returned for {self.underlying!r}.")
-        return tuple(contracts)
-
-
 class MassiveOptionPrevBarSource(DataSource):
     """Previous-day OHLC for one option contract."""
 
@@ -155,7 +102,7 @@ class MassiveOptionChainSource(DataSource):
         self,
         underlying: str,
         *,
-        stock_history: StockHistory | None = None,
+        stock_history: OhlcvHistory | None = None,
         num_expirations: int = 4,
         strikes_each_side: int = 10,
         max_contracts: int = 100,
@@ -185,8 +132,12 @@ class MassiveOptionChainSource(DataSource):
             history = stock_src.fetch(as_of=target)
         spot = history.spot()
 
-        contracts_src = MassiveOptionContractsSource(self.underlying, client=self.client)
-        all_contracts = contracts_src.fetch(as_of=target)
+        contracts_src = MassiveOptionContractsSource(
+            underlying_ticker=self.underlying,
+            expiration_date_gte=target,
+            client=self.client,
+        )
+        all_contracts = contracts_src.fetch(as_of=target).contracts
         selected = filter_contracts_near_atm(
             all_contracts,
             spot=spot,
